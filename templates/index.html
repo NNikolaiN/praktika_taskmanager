@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Менеджер задач</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Менеджер задач</h1>
+            <div class="user-info">
+                <span>Привет, {{ username }}!</span>
+                <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Выйти</a>
+            </div>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form class="task-form" method="POST" action="{{ url_for('add_task') }}">
+            <input type="text" name="title" placeholder="Название задачи" required>
+            <textarea name="description" placeholder="Описание задачи"></textarea>
+            <select name="status" required>
+                <option value="Не начато">Не начато</option>
+                <option value="В процессе">В процессе</option>
+                <option value="Завершено">Завершено</option>
+            </select>
+            <button type="submit">Добавить задачу</button>
+        </form>
+
+        <div class="task-list">
+            {% for task in tasks %}
+            <div class="task-item">
+                <h3>{{ task[1] }}</h3>
+                <p>{{ task[2] }}</p>
+                <p class="status status-{{ task[3]|lower|replace(' ', '-') }}">Статус: {{ task[3] }}</p>
+                <p>Создано: {{ task[4] }}</p>
+                <div class="task-actions">
+                    <button class="action-btn complete-btn" onclick="window.location.href='{{ url_for('complete_task', id=task[0]) }}'">
+                        <i class="fas {% if task[3] == 'Завершено' %}fa-check-circle{% else %}fa-circle{% endif %}"></i>
+                    </button>
+                    <button class="action-btn edit-btn" onclick="window.location.href='{{ url_for('update_task', id=task[0]) }}'">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn delete-btn" onclick="if(confirm('Вы уверены, что хотите удалить задачу?')) window.location.href='{{ url_for('delete_task', id=task[0]) }}'">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
